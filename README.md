@@ -4,17 +4,17 @@
 In Organ, source code is written in MOL files, and specific functional groups correspond to commands.
 The available commands are listed below.
 
-- `HS-` : Start
+- `-SH` : Start
 
 - `-⌬` : Halt
 
-- `(=O)` : Output
+- `=O` : Output
 
-- `(-I)` : Input
+- `-I` : Input
 
-- `(-OH)` : Pointer increment
+- `-OH` : Pointer increment
 
-- `(-NH2)` : Pointer decrement
+- `-NH2` : Pointer decrement
 
 - `-=-` : Value increment
 
