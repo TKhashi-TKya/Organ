@@ -17,8 +17,8 @@ patterns =
     ]
 
 matchAt :: String -> Maybe (Char, Int)
-matchAt t = do
-    (pat, sym) <- find (\(p, _) -> p `isPrefixOf` t) patterns
+matchAt t =
+    find (\(p, _) -> p `isPrefixOf` t) patterns >>= \(pat, sym) ->
     pure (sym, length pat)
 
 consume :: String -> String
