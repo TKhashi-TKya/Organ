@@ -6,7 +6,7 @@ The available commands are listed below.
 
 - `-SH` : Start
 
-- `-⌬` : Halt
+- `-⌬` : End
 
 - `=O` : Output
 
