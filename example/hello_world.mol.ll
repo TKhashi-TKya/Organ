@@ -41,8 +41,8 @@ while_cond0:
   %25 = load i8*, i8** %ptr, align 8
   %26 = load i8, i8* %25, align 1
   %27 = icmp ne i8 %26, 0
-  br i1 %27, label %while_body0, label %while_end0
-while_body0:
+  br i1 %27, label %while_irLines0, label %while_end0
+while_irLines0:
   %28 = load i8*, i8** %ptr, align 8
   %29 = getelementptr inbounds i8, i8* %28, i32 1
   store i8* %29, i8** %ptr, align 8
@@ -67,8 +67,8 @@ while_cond1:
   %42 = load i8*, i8** %ptr, align 8
   %43 = load i8, i8* %42, align 1
   %44 = icmp ne i8 %43, 0
-  br i1 %44, label %while_body1, label %while_end1
-while_body1:
+  br i1 %44, label %while_irLines1, label %while_end1
+while_irLines1:
   %45 = load i8*, i8** %ptr, align 8
   %46 = getelementptr inbounds i8, i8* %45, i32 1
   store i8* %46, i8** %ptr, align 8
@@ -171,8 +171,8 @@ while_cond2:
   %113 = load i8*, i8** %ptr, align 8
   %114 = load i8, i8* %113, align 1
   %115 = icmp ne i8 %114, 0
-  br i1 %115, label %while_body2, label %while_end2
-while_body2:
+  br i1 %115, label %while_irLines2, label %while_end2
+while_irLines2:
   %116 = load i8*, i8** %ptr, align 8
   %117 = getelementptr inbounds i8, i8* %116, i32 -1
   store i8* %117, i8** %ptr, align 8

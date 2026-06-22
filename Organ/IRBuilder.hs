@@ -1,55 +1,55 @@
-module Codegen 
-( Codegen
+module IRBuilder
+( IRBuilder
 , start
-, halt
-, input
+, end
 , output
+, input
 , move
 , add
-, whileStart
-, whileEnd
-, runCodegen
+, startWhile
+, endWhile
+, buildIR
 ) where
 
 import Control.Monad.State
 
-data CodegenState = CodegenState
+data IRState = IRState
     { idx       :: Int
     , loopId    :: Int
     , loopStack :: [Int]
-    , body   :: [String]
+    , irLines   :: [String]
     }
 
-initialState :: CodegenState
-initialState = CodegenState
+initialState :: IRState
+initialState = IRState
     { idx = 1
     , loopId = 0
     , loopStack = []
-    , body = []
+    , irLines = []
     }
 
-type Codegen = State CodegenState
+type IRBuilder = State IRState
 
-emit :: String -> Codegen ()
-emit s = modify (\st -> st { body = body st ++ [s] })
+emit :: String -> IRBuilder ()
+emit s = modify (\st -> st { irLines = irLines st ++ [s] })
 
-getIdx :: Codegen Int
+getIdx :: IRBuilder Int
 getIdx = gets idx
 
-addIdx :: Int -> Codegen ()
+addIdx :: Int -> IRBuilder ()
 addIdx n = modify (\st -> st { idx = idx st + n })
 
-newLoop :: Codegen Int
+newLoop :: IRBuilder Int
 newLoop = do
     i <- gets loopId
     modify (\s -> s { loopId = i + 1 })
     pure i
 
-pushLoop :: Int -> Codegen ()
+pushLoop :: Int -> IRBuilder ()
 pushLoop n =
     modify (\st -> st { loopStack = n : loopStack st })
 
-popLoop :: Codegen Int
+popLoop :: IRBuilder Int
 popLoop = do
     st <- get
     case loopStack st of
@@ -58,7 +58,7 @@ popLoop = do
             put st { loopStack = xs }
             pure x
 
-start :: Codegen ()
+start :: IRBuilder ()
 start = do
     emit "define i32 @main() {"
     emit "  %data = alloca i8*, align 8"
@@ -67,8 +67,8 @@ start = do
     emit "  store i8* %data_ptr, i8** %data, align 8"
     emit "  store i8* %data_ptr, i8** %ptr, align 8"
 
-halt :: Codegen ()
-halt = do
+end :: IRBuilder ()
+end = do
     i <- getIdx
 
     emit $ "  %" ++ show i ++ " = load i8*, i8** %data, align 8"
@@ -84,18 +84,7 @@ halt = do
     emit ""
     emit "declare i32 @getchar()"
 
-input :: Codegen ()
-input = do
-    i <- getIdx
-
-    emit $ "  %" ++ show i ++ " = call i32 @getchar()"
-    emit $ "  %" ++ show (i + 1) ++ " = trunc i32 %" ++ show i ++ " to i8"
-    emit $ "  %" ++ show (i + 2) ++ " = load i8*, i8** %ptr, align 8"
-    emit $ "  store i8 %" ++ show (i + 1) ++ ", i8* %" ++ show (i + 2) ++ ", align 1"
-
-    addIdx 3
-
-output :: Codegen ()
+output :: IRBuilder ()
 output = do
     i <- getIdx
 
@@ -106,7 +95,18 @@ output = do
 
     addIdx 4
 
-move :: Int -> Codegen ()
+input :: IRBuilder ()
+input = do
+    i <- getIdx
+
+    emit $ "  %" ++ show i ++ " = call i32 @getchar()"
+    emit $ "  %" ++ show (i + 1) ++ " = trunc i32 %" ++ show i ++ " to i8"
+    emit $ "  %" ++ show (i + 2) ++ " = load i8*, i8** %ptr, align 8"
+    emit $ "  store i8 %" ++ show (i + 1) ++ ", i8* %" ++ show (i + 2) ++ ", align 1"
+
+    addIdx 3
+
+move :: Int -> IRBuilder ()
 move diff = do
     i <- getIdx
 
@@ -116,7 +116,7 @@ move diff = do
 
     addIdx 2
 
-add :: Int -> Codegen ()
+add :: Int -> IRBuilder ()
 add diff = do
     i <- getIdx
 
@@ -127,8 +127,8 @@ add diff = do
 
     addIdx 3
 
-whileStart :: Codegen ()
-whileStart = do
+startWhile :: IRBuilder ()
+startWhile = do
     n <- newLoop
     i <- getIdx
 
@@ -138,17 +138,17 @@ whileStart = do
     emit $ "  %" ++ show i ++ " = load i8*, i8** %ptr, align 8"
     emit $ "  %" ++ show (i + 1) ++ " = load i8, i8* %" ++ show i ++ ", align 1"
     emit $ "  %" ++ show (i + 2) ++ " = icmp ne i8 %" ++ show (i + 1) ++ ", 0"
-    emit $ "  br i1 %" ++ show (i + 2) ++ ", label %while_body" ++ show n ++ ", label %while_end" ++ show n
-    emit $ "while_body" ++ show n ++ ":"
+    emit $ "  br i1 %" ++ show (i + 2) ++ ", label %while_irLines" ++ show n ++ ", label %while_end" ++ show n
+    emit $ "while_irLines" ++ show n ++ ":"
 
     addIdx 3
 
-whileEnd :: Codegen ()
-whileEnd = do
+endWhile :: IRBuilder ()
+endWhile = do
     n <- popLoop
 
     emit $ "  br label %while_cond" ++ show n
     emit $ "while_end" ++ show n ++ ":"
 
-runCodegen :: Codegen () -> String
-runCodegen m = unlines . body $ execState m initialState
+buildIR :: IRBuilder () -> String
+buildIR m = unlines . irLines $ execState m initialState
