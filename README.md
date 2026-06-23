@@ -25,3 +25,5 @@ The available commands are listed below.
 - `-NH-` : Loop End
 
 ***Have a happy chemical life!***
+
+[Development Log](https://zenn.dev/tkhashi_tkya/articles/organ_development)
